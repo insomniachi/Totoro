@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -15,25 +16,38 @@ public sealed record NewsArticle(string Title, string Summary, string Category, 
 /// <summary>A piece of an article's body: a paragraph (<see cref="Text"/>), or an image with its caption; a video is its thumbnail, opening <see cref="Video"/>.</summary>
 public sealed record ArticleBlock(string Text, string Image, string Caption, Uri? Video);
 
-/// <summary>The latest anime news, from Anime News Network's RSS feed.</summary>
+/// <summary>A news site: its RSS feed, and the host its articles are on.</summary>
+public sealed record NewsSource(string Name, string FeedUrl, string Host)
+{
+	// Names its item in the source picker, for UI Automation.
+	public override string ToString() => Name;
+}
+
+/// <summary>The latest anime news, from a news site's RSS feed.</summary>
 public sealed class NewsService(IHttpClientFactory httpClients)
 {
-	// shortcut: one hard-coded feed, make it a setting if users ask for others.
-	private const string FeedHost = "animenewsnetwork.com";
-	private const string FeedUrl = "https://www.animenewsnetwork.com/all/rss.xml";
+	/// <summary>The sites news can come from; the first is the default.</summary>
+	public static IReadOnlyList<NewsSource> Sources { get; } =
+	[
+		new("Anime News Network", "https://www.animenewsnetwork.com/all/rss.xml", "animenewsnetwork.com"),
+		new("MyAnimeList", "https://myanimelist.net/rss/news.xml", "myanimelist.net"),
+	];
+
+	/// <summary>The source called <paramref name="name"/>, or null if there's none.</summary>
+	public static NewsSource? FindSource(string name) => Sources.FirstOrDefault(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
 	/// <summary>The newest articles first.</summary>
-	public async Task<IReadOnlyList<NewsArticle>> GetLatestAsync(CancellationToken ct = default)
+	public async Task<IReadOnlyList<NewsArticle>> GetLatestAsync(NewsSource source, CancellationToken ct = default)
 	{
 		using var http = httpClients.CreateClient();
 		string xml;
 		try
 		{
-			xml = await http.GetStringAsync(FeedUrl, ct);
+			xml = await http.GetStringAsync(source.FeedUrl, ct);
 		}
 		catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
 		{
-			throw new InvalidOperationException(NetworkErrors.Describe(ex, "the news"), ex);
+			throw new InvalidOperationException(NetworkErrors.Describe(ex, $"the news from {source.Name}"), ex);
 		}
 
 		try
@@ -51,10 +65,10 @@ public sealed class NewsService(IHttpClientFactory httpClients)
 	public async Task<IReadOnlyList<ArticleBlock>> GetArticleAsync(Uri url, CancellationToken ct = default)
 	{
 		if (url.Scheme != Uri.UriSchemeHttps
-			|| !(url.Host.Equals(FeedHost, StringComparison.OrdinalIgnoreCase) || url.Host.EndsWith("." + FeedHost, StringComparison.OrdinalIgnoreCase)))
+			|| !Sources.Any(x => url.Host.Equals(x.Host, StringComparison.OrdinalIgnoreCase) || url.Host.EndsWith("." + x.Host, StringComparison.OrdinalIgnoreCase)))
 		{
 #pragma warning disable CA2208 // The message is shown to the user and the agent; a parameter name would trail it.
-			throw new ArgumentException($"Only {FeedHost} articles can be read in the app.");
+			throw new ArgumentException($"Only articles from {string.Join(" and ", Sources.Select(x => x.Name))} can be read in the app.");
 #pragma warning restore CA2208
 		}
 
@@ -79,8 +93,10 @@ public sealed class NewsService(IHttpClientFactory httpClients)
 	{
 		var doc = new HtmlDocument();
 		doc.LoadHtml(html);
-		// News keeps its body in div.meat; reviews and columns in the element with the most paragraphs.
+		// Anime News Network keeps its body in div.meat, its reviews and columns in the element with the most paragraphs;
+		// MyAnimeList in the news container's div.content.
 		var body = doc.DocumentNode.SelectSingleNode("//div[contains(concat(' ', @class, ' '), ' meat ')]")
+			?? doc.DocumentNode.SelectSingleNode("//div[contains(concat(' ', @class, ' '), ' news-container ')]//div[contains(concat(' ', @class, ' '), ' content ')]")
 			?? doc.DocumentNode.Descendants().Where(x => x.NodeType == HtmlNodeType.Element)
 								.Where(x => x.ChildNodes.Any(c => c.Name == "p"))
 								.MaxBy(x => x.ChildNodes.Count(c => c.Name == "p"));
@@ -94,14 +110,30 @@ public sealed class NewsService(IHttpClientFactory httpClients)
 	}
 
 	private static readonly HashSet<string> s_textElements = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "li"];
+	private static readonly HashSet<string> s_inlineElements = ["#text", "a", "abbr", "b", "cite", "code", "em", "i", "mark", "s", "small", "span", "strong", "sub", "sup", "time", "u"];
 
 	private static void Walk(HtmlNode node, List<ArticleBlock> blocks, Uri page)
 	{
+		// Text and inline elements outside a paragraph (MyAnimeList's lines, split by <br>) make up one line.
+		var line = new StringBuilder();
 		foreach (var child in node.ChildNodes)
 		{
+			if (child.Name is "script" or "style" or "noscript" or "#comment")
+			{
+				continue;
+			}
+
+			if (s_inlineElements.Contains(child.Name) && !child.Descendants().Any(x => x.Name is "img" or "iframe" or "figure" or "br" || s_textElements.Contains(x.Name)))
+			{
+				line.Append(child.OuterHtml);
+				continue;
+			}
+
+			AddText(line.ToString(), "", blocks);
+			line.Clear();
 			switch (child.Name)
 			{
-				case "script" or "style" or "noscript" or "#comment":
+				case "br":
 					break;
 				case "figure":
 					if (Image(child.Descendants("img").FirstOrDefault(), page) is { } figure)
@@ -128,9 +160,6 @@ public sealed class NewsService(IHttpClientFactory httpClients)
 					}
 
 					break;
-				case "#text":
-					AddText(child.InnerHtml, "", blocks);
-					break;
 				default:
 					// A paragraph with an image or video in it is walked like any other element, so they come out in order.
 					if (s_textElements.Contains(child.Name) && !child.Descendants().Any(x => x.Name is "img" or "iframe" or "figure"))
@@ -145,6 +174,8 @@ public sealed class NewsService(IHttpClientFactory httpClients)
 					break;
 			}
 		}
+
+		AddText(line.ToString(), "", blocks);
 	}
 
 	private static void AddText(string html, string prefix, List<ArticleBlock> blocks)

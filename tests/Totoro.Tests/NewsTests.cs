@@ -84,8 +84,32 @@ public class NewsTests
 		Assert.Empty(NewsService.ParseArticle($"""<div class="meat">{Html}</div>""".Replace("Menu", "").Replace("Footer", ""), s_page));
 	}
 
+	[Fact]
+	public void ParseArticle_ReadsMyAnimeListsLines()
+	{
+		const string Html = """
+			<html><body><div class="news-container"><div class="content clearfix">
+			<img class="userimg" src="https://cdn.myanimelist.net/a.jpg" /><a href="/x">Studio</a>&#039;s anime (<i>Title</i>) premieres.
+			<br />
+			Staff<br />
+			Director: <a href="/p">Someone</a><br />
+			<!-- note -->
+			</div><div class="tags"><a>Not this</a></div></div></body></html>
+			""";
+
+		Assert.Equal(
+			[
+				new ArticleBlock("", "https://cdn.myanimelist.net/a.jpg", "", null),
+				new ArticleBlock("Studio's anime (Title) premieres.", "", "", null),
+				new ArticleBlock("Staff", "", "", null),
+				new ArticleBlock("Director: Someone", "", "", null),
+			],
+			NewsService.ParseArticle(Html, new Uri("https://myanimelist.net/news/1")));
+	}
+
 	[Theory]
 	[InlineData("https://evilanimenewsnetwork.com/news/x")]
+	[InlineData("https://evilmyanimelist.net/news/x")]
 	[InlineData("http://www.animenewsnetwork.com/news/x")]
 	[InlineData("https://animenewsnetwork.com.evil.example/news/x")]
 	public async Task GetArticleAsync_RefusesOtherSites(string url) =>

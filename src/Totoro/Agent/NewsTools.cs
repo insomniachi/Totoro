@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Totoro.Core.Agent;
 using Totoro.Core.Services;
+using Totoro.Core.Settings;
 
 namespace Totoro.Agent;
 
@@ -16,17 +17,20 @@ public sealed record NewsItem(
 	DateTime? Published);
 
 /// <summary>Agent tools for the News page (see <see cref="NewsService"/>).</summary>
-public sealed class NewsTools(NewsService news)
+public sealed class NewsTools(NewsService news, IPreferences preferences)
 {
 	[AgentTool("get_anime_news")]
 	[Description("The latest anime and manga news headlines, newest first: what the News page shows. E.g. new announcements, trailers, casts and release dates.")]
 	public async Task<IReadOnlyList<NewsItem>> GetAnimeNewsAsync(
-		[Description("How many articles, from 1 to 50.")] int count = 10)
+		[Description("How many articles, from 1 to 50.")] int count = 10,
+		[Description("The news site: Anime News Network or MyAnimeList; omit for the one the News page shows (newsSource in get_app_settings).")] string? source = null)
 	{
+		var site = NewsService.FindSource(source ?? preferences.NewsSource)
+			?? throw new AgentToolException($"There's no news source called {source}; they're {string.Join(", ", NewsService.Sources.Select(x => x.Name))}.");
 		IReadOnlyList<NewsArticle> articles;
 		try
 		{
-			articles = await news.GetLatestAsync();
+			articles = await news.GetLatestAsync(site);
 		}
 		catch (InvalidOperationException ex)
 		{

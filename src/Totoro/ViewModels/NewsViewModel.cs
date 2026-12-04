@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Totoro.Core.Services;
+using Totoro.Core.Settings;
 using Totoro.UI.Navigation;
 
 namespace Totoro.ViewModels;
@@ -15,9 +17,47 @@ public sealed partial class ReaderBlock(ArticleBlock block) : ObservableObject
 }
 
 /// <summary>The latest anime news headlines (see <see cref="NewsService"/>), and the one picked, to read in the app.</summary>
-public sealed partial class NewsViewModel(NewsService news, IHttpClientFactory httpClients) : NavigatableViewModel
+public sealed partial class NewsViewModel : NavigatableViewModel, IRecipient<NewsSourceChangedMessage>
 {
+	private readonly NewsService _news;
+	private readonly IHttpClientFactory _httpClients;
+	private readonly IPreferences _preferences;
 	private CancellationTokenSource? _articleLoad;
+
+	public NewsViewModel(NewsService news, IHttpClientFactory httpClients, IPreferences preferences)
+	{
+		_news = news;
+		_httpClients = httpClients;
+		_preferences = preferences;
+		Source = NewsService.FindSource(preferences.NewsSource) ?? NewsService.Sources[0];
+		WeakReferenceMessenger.Default.Register(this);
+	}
+
+	public IReadOnlyList<NewsSource> Sources => NewsService.Sources;
+
+	/// <summary>The site the headlines come from; picking another saves it and loads its headlines.</summary>
+	[ObservableProperty]
+	public partial NewsSource Source { get; set; }
+
+	partial void OnSourceChanged(NewsSource oldValue, NewsSource newValue)
+	{
+		if (oldValue is null)
+		{
+			return; // Set from the preference in the constructor; the page loads it when it's shown.
+		}
+
+		_preferences.NewsSource = newValue.Name;
+		_ = RefreshCommand.ExecuteAsync(null);
+	}
+
+	// An agent changed the source: show the one it picked.
+	public void Receive(NewsSourceChangedMessage message)
+	{
+		if (NewsService.FindSource(message.Source) is { } source && source != Source)
+		{
+			Source = source;
+		}
+	}
 
 	[ObservableProperty]
 	public partial IReadOnlyList<NewsArticle> Articles { get; private set; } = [];
@@ -53,7 +93,7 @@ public sealed partial class NewsViewModel(NewsService news, IHttpClientFactory h
 		Error = "";
 		try
 		{
-			Articles = await news.GetLatestAsync();
+			Articles = await _news.GetLatestAsync(Source);
 		}
 		catch (InvalidOperationException ex)
 		{
@@ -72,7 +112,7 @@ public sealed partial class NewsViewModel(NewsService news, IHttpClientFactory h
 		IsLoadingArticle = true;
 		try
 		{
-			var blocks = await news.GetArticleAsync(article.Url, load.Token);
+			var blocks = await _news.GetArticleAsync(article.Url, load.Token);
 			// Another article was picked while this one finished: don't show it under that one's title.
 			load.Token.ThrowIfCancellationRequested();
 			Blocks = [.. blocks.Select(x => new ReaderBlock(x))];
@@ -97,7 +137,7 @@ public sealed partial class NewsViewModel(NewsService news, IHttpClientFactory h
 	{
 		try
 		{
-			using var http = httpClients.CreateClient();
+			using var http = _httpClients.CreateClient();
 			block.Picture = await http.GetByteArrayAsync(block.Block.Image, ct);
 		}
 		catch (Exception)

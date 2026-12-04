@@ -27,6 +27,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -38,9 +39,24 @@
                 Grid.Row="1"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Text="The latest anime and manga headlines." />
-            <Button
+            <ComboBox
                 Grid.RowSpan="2"
                 Grid.Column="1"
+                MinWidth="200"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="News source"
+                ItemsSource="{x:Bind ViewModel.Sources, Mode=OneTime}"
+                SelectedItem="{x:Bind ViewModel.Source, Mode=TwoWay}"
+                ToolTipService.ToolTip="Where the headlines come from">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="services:NewsSource">
+                        <TextBlock Text="{x:Bind Name, Mode=OneTime}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button
+                Grid.RowSpan="2"
+                Grid.Column="2"
                 VerticalAlignment="Center"
                 AutomationProperties.Name="Refresh"
                 Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}"
@@ -50,7 +66,7 @@
             <InfoBar
                 Title="Couldn't load the news"
                 Grid.Row="2"
-                Grid.ColumnSpan="2"
+                Grid.ColumnSpan="3"
                 IsClosable="False"
                 IsOpen="True"
                 Message="{x:Bind ViewModel.Error, Mode=OneWay}"

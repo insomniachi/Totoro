@@ -5,6 +5,7 @@ using Totoro.Core.Modules.Anime;
 using Totoro.Core.Modules.Media;
 using Totoro.Core.Modules.Streaming;
 using Totoro.Core.Navigation;
+using Totoro.Core.Services;
 using Totoro.Core.Settings;
 using Totoro.Modules.AnimeProviders.Downloads;
 
@@ -47,6 +48,8 @@ public sealed record AppSettings(
 	bool NotifyNewEpisodes,
 	[property: Description("Whether the menu has the News page (anime and manga headlines).")]
 	bool ShowNews,
+	[property: Description("The site the News page's headlines come from: Anime News Network or MyAnimeList.")]
+	string NewsSource,
 	[property: Description("Whether the app's own players (the built-in player, mpv playing in the app) play in Totoro's main window, covering it while they play, so sharing that one window (e.g. on Discord) shows the episode; false opens a window of their own. Applies to the next player opened.")]
 	bool PlayInMainWindow);
 
@@ -80,7 +83,7 @@ public sealed class AppSettingsTools(
 	Playback.DownloadNotifier notifier)
 {
 	[AgentTool("get_app_settings")]
-	[Description("The app's settings: theme, anime database (and keeping other lists in sync), anime provider, media player, skipping, playing the next episode, showing it on Discord, what anime cards show, startup page and mode (anime or manga), download folder, new-episode notifications, showing News in the menu.")]
+	[Description("The app's settings: theme, anime database (and keeping other lists in sync), anime provider, media player, skipping, playing the next episode, showing it on Discord, what anime cards show, startup page and mode (anime or manga), download folder, new-episode notifications, showing News in the menu and its source.")]
 	public AppSettings GetAppSettings()
 	{
 		var databases = trackers.CreateAll().ToList();
@@ -112,6 +115,7 @@ public sealed class AppSettingsTools(
 			preferences.YtDlpPath,
 			preferences.NotifyNewEpisodes,
 			preferences.ShowNews,
+			preferences.NewsSource,
 			preferences.PlayInMainWindow);
 	}
 
@@ -135,6 +139,7 @@ public sealed class AppSettingsTools(
 		[Description("The path of yt-dlp.exe, which downloads HLS streams; empty to find it on the PATH.")] string? ytDlpPath = null,
 		[Description("Whether the user's notified when a new episode of an anime they're watching is out.")] bool? notifyNewEpisodes = null,
 		[Description("Whether the menu has the News page; it shows or hides straight away.")] bool? showNews = null,
+		[Description("The site the News page's headlines come from: Anime News Network or MyAnimeList.")] string? newsSource = null,
 		[Description("true plays episodes in Totoro's main window (the default; sharing that window shows them), false in a window of their own; applies to the next player opened.")] bool? playInMainWindow = null)
 	{
 		if (animeDatabase is not null)
@@ -239,6 +244,12 @@ public sealed class AppSettingsTools(
 		if (showNews is { } news)
 		{
 			preferences.ShowNews = news;
+		}
+
+		if (newsSource is not null)
+		{
+			preferences.NewsSource = NewsService.FindSource(newsSource)?.Name
+				?? throw new AgentToolException($"There's no news source called {newsSource}; they're {string.Join(", ", NewsService.Sources.Select(x => x.Name))}.");
 		}
 
 		if (playInMainWindow is { } inMainWindow)
