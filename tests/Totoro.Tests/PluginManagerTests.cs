@@ -55,6 +55,27 @@ public class PluginManagerTests
 		Assert.Equal(PluginPreferences.DefaultCatalogUrl, prefs.PluginCatalogUrl);
 	}
 
+	private sealed class JsonClients(string json) : HttpMessageHandler, IHttpClientFactory
+	{
+		public HttpClient CreateClient(string name) => new(this);
+
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+			Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(json) });
+	}
+
+	[Fact]
+	public async Task GetCatalog_ForAnAniyomiRepo_ReportsAnErrorInsteadOfThrowing()
+	{
+		// The shape of an Aniyomi extension repo's index.min.json: no id or downloadUrl.
+		var aniyomi = """[{"name":"Aniyomi: AnimeOnsen","pkg":"eu.kanade.tachiyomi.animeextension.all.animeonsen","apk":"a.apk","version":"16.12"}]""";
+		var manager = new PluginManager(new PluginLoader(), new PluginLoaderTests.FakePreferences(), new JsonClients(aniyomi));
+
+		var items = await manager.GetCatalogAsync();
+
+		Assert.DoesNotContain(items, i => i.Name.StartsWith("Aniyomi"));
+		Assert.Contains("isn't a Totoro plugin catalog", manager.CatalogError);
+	}
+
 	[Fact]
 	public async Task InstallFromFile_RejectsPluginNeedingNewerApp()
 	{

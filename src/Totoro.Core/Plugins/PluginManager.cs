@@ -98,10 +98,19 @@ public sealed class PluginManager : IPluginManager
 		{
 			using var response = await _httpClient.GetAsync(catalogUrl);
 			response.EnsureSuccessStatusCode();
-			_catalogJson = await response.Content.ReadAsStringAsync();
+			var json = await response.Content.ReadAsStringAsync();
+			// Parsed here, where it's caught: a URL that isn't a Totoro catalog (an Aniyomi repo, a web page) would
+			// otherwise throw from GetCatalogAsync on every start, and the app wouldn't open.
+			JsonSerializer.Deserialize<List<PluginCatalogItem>>(json);
+			_catalogJson = json;
 			CatalogError = null;
 			// Its versions can mean new updates (the Plugins item's badge).
 			WeakReferenceMessenger.Default.Send(new PluginsChangedMessage(_requiresRestart));
+		}
+		catch (JsonException ex)
+		{
+			_logger.LogWarning(ex, "The plugin catalog at {Url} isn't a Totoro plugin catalog", catalogUrl);
+			CatalogError = $"{catalogUrl} isn't a Totoro plugin catalog. Clear the catalog URL on the Plugins page to go back to the default.";
 		}
 		catch (Exception ex)
 		{
