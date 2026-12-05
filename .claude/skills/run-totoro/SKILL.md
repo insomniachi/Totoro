@@ -84,6 +84,6 @@ When adding UI, check it with `winapp ui inspect -a <pid> -i`. Anything you can 
 
 - A button whose content isn't plain text (an icon, a StackPanel) needs `AutomationProperties.Name`.
 - A control that handles `Tapped` itself needs an automation peer that implements Invoke, e.g. `MediaCard`.
-- Use `controls:SelectableSegmented` / `SelectableSegmentedItem`, not the toolkit's `Segmented`: its segments can't be selected through UI Automation.
+- The toolkit's `Segmented` is selectable through UI Automation (since 8.3): use it directly, not a subclass (its panel binds to the `Segmented` ancestor and lays out vertically under one).
 - An item in a list is named by its `ToString()` unless the container sets a name.
 - Use `controls:SelectableTokenView`, not the Labs `TokenView`: reading the plain one hangs and leaves the app's whole tree unreadable.

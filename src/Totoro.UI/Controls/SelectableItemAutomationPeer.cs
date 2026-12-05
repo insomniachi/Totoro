@@ -7,7 +7,7 @@ namespace Totoro.UI.Controls;
 
 /// <summary>
 /// The peer of a list's item that UI Automation (screen readers, winapp ui) can select. Toolkit lists with their own
-/// panel (Segmented, TokenView) give their items only the plain item peer, with no selection: the items can be seen,
+/// panel (TokenView) give their items only the plain item peer, with no selection: the items can be seen,
 /// but not chosen. In a multiple-selection list the item also toggles, so it can be switched off again.
 /// </summary>
 public sealed partial class SelectableItemAutomationPeer(ListViewItem owner) : ListViewItemAutomationPeer(owner), ISelectionItemProvider, IToggleProvider

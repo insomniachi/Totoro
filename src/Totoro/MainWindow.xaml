@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Interactivity="using:Microsoft.Xaml.Interactivity"
     xmlns:chat="using:Totoro.Views.Chat"
-    xmlns:controls="using:Totoro.UI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helpers="using:Totoro.Helpers"
     xmlns:local="using:Totoro"
@@ -385,21 +384,21 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <!--  Anime or manga, at the title bar's left: switches the menu's pages (see MainWindowViewModel.Mode)  -->
-                    <controls:SelectableSegmented
+                    <toolkit:Segmented
                         x:Name="ModeSwitch"
                         VerticalAlignment="Center"
                         AutomationProperties.AutomationId="ModeSwitch"
                         AutomationProperties.Name="Anime or manga"
                         SelectedIndex="{x:Bind ViewModel.ModeIndex, Mode=TwoWay}">
-                        <controls:SelectableSegmentedItem
+                        <toolkit:SegmentedItem
                             Content="Anime"
                             Icon="{ui:FontIcon Glyph=&#xE7F4;}"
                             ToolTipService.ToolTip="Track and watch anime" />
-                        <controls:SelectableSegmentedItem
+                        <toolkit:SegmentedItem
                             Content="Manga"
                             Icon="{ui:FontIcon Glyph=&#xE736;}"
                             ToolTipService.ToolTip="Track and read manga" />
-                    </controls:SelectableSegmented>
+                    </toolkit:Segmented>
                     <!--
                         Finds one kind of thing at a time (the mode's, until another is picked from the icon at the box's
                         left or typed as a prefix, e.g. "c:"); choosing one opens it in the side pane

@@ -8,7 +8,7 @@
     xmlns:helpers="using:Totoro.Helpers"
     xmlns:local="using:Totoro.Views"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:Totoro.UI.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     xmlns:vm="using:Totoro.ViewModels"
     mc:Ignorable="d">
 
@@ -82,21 +82,21 @@
                 <DataTemplate x:DataType="vm:TrackingDialogViewModel">
                     <StackPanel Spacing="8">
                         <TextBlock Text="Score" />
-                        <controls:SelectableSegmented
+                        <toolkit:Segmented
                             HorizontalAlignment="Stretch"
                             AutomationProperties.Name="Score"
                             SelectedIndex="{x:Bind SmileyIndex, Mode=TwoWay}">
                             <!--  The item's default style sets its own FontSize, so size the faces on their TextBlocks  -->
-                            <controls:SelectableSegmentedItem AutomationProperties.Name="Disliked">
+                            <toolkit:SegmentedItem AutomationProperties.Name="Disliked">
                                 <TextBlock FontSize="20" Text="🙁" />
-                            </controls:SelectableSegmentedItem>
-                            <controls:SelectableSegmentedItem AutomationProperties.Name="Neutral">
+                            </toolkit:SegmentedItem>
+                            <toolkit:SegmentedItem AutomationProperties.Name="Neutral">
                                 <TextBlock FontSize="20" Text="😐" />
-                            </controls:SelectableSegmentedItem>
-                            <controls:SelectableSegmentedItem AutomationProperties.Name="Liked">
+                            </toolkit:SegmentedItem>
+                            <toolkit:SegmentedItem AutomationProperties.Name="Liked">
                                 <TextBlock FontSize="20" Text="🙂" />
-                            </controls:SelectableSegmentedItem>
-                        </controls:SelectableSegmented>
+                            </toolkit:SegmentedItem>
+                        </toolkit:Segmented>
                     </StackPanel>
                 </DataTemplate>
             </local:ScoreTemplateSelector.Smileys>

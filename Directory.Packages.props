@@ -7,14 +7,14 @@
 		 </ItemGroup>
   -->
   <ItemGroup>
-    <PackageVersion Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.260402-preview2" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.RangeSelector" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" Version="8.2.251219" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="8.2.251219" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.RangeSelector" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" Version="8.3.261203" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="8.3.261203" />
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
     <PackageVersion Include="DevWinUI" Version="10.9.1" />
     <PackageVersion Include="WinUIEx" Version="2.9.3" />
@@ -34,12 +34,12 @@
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer" Version="0.8.0" />
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
     <PackageVersion Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1" />
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator" Version="0.1.261027-build.2704" />
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.Shimmer" Version="0.1.260415-build.2574" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator" Version="0.1.261205-build.2755" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.Controls.Shimmer" Version="0.1.261205-build.2755" />
     <PackageVersion Include="CommunityToolkit.Labs.WinUI.TokenView" Version="0.1.250828-build.2223" />
-    <PackageVersion Include="CommunityToolkit.Labs.WinUI.TransitionHelper" Version="0.1.260416-build.2580" />
+    <PackageVersion Include="CommunityToolkit.Labs.WinUI.TransitionHelper" Version="0.1.261205-build.2755" />
     <!--  The Labs Shimmer needs this preview (through Animations); the app already ran it, Totoro.UI too now  -->
-    <PackageVersion Include="CommunityToolkit.WinUI.Extensions" Version="8.3.260402-preview2" />
+    <PackageVersion Include="CommunityToolkit.WinUI.Extensions" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
