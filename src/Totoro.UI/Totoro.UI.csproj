@@ -14,11 +14,14 @@
     <PackageReference Include="CommunityToolkit.Labs.WinUI.TransitionHelper" />
     <PackageReference Include="CommunityToolkit.WinUI.Behaviors" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
     <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
 	<PackageReference Include="CommunityToolkit.WinUI.Media" />
 	<PackageReference Include="DevWinUI" />
+    <!-- DevWinUI's source generator brings the C# compiler (20 MB) into the app, which has no use for it -->
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" ExcludeAssets="all" />
     <!-- Japanese words and their readings (with its dictionary), for the lyrics' furigana and romaji -->
     <PackageReference Include="LibNMeCab.IpaDicBin" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />

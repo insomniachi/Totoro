@@ -8,6 +8,7 @@
     xmlns:commands="using:Totoro.Commands"
     xmlns:controls="using:Totoro.UI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dev="using:DevWinUI"
     xmlns:helpers="using:Totoro.Helpers"
     xmlns:local="using:Totoro.Views"
     xmlns:manga="using:Totoro.Core.Modules.Manga"
@@ -238,14 +239,16 @@
                     <!--  Any, one year, or a range; a range may be open at either end  -->
                     <StackPanel Spacing="8">
                         <TextBlock Text="Year" />
-                        <toolkit:Segmented
+                        <dev:SegmentedToggle
                             HorizontalAlignment="Stretch"
+                            AnimationKind="{x:Bind helpers:CommonConverters.SelectionAnimation, Mode=OneTime}"
                             AutomationProperties.Name="Year filter"
+                            Kind="Standard"
                             SelectedIndex="{x:Bind ViewModel.YearModeIndex, Mode=TwoWay}">
-                            <toolkit:SegmentedItem Content="Any" />
-                            <toolkit:SegmentedItem Content="Year" />
-                            <toolkit:SegmentedItem Content="Range" />
-                        </toolkit:Segmented>
+                            <dev:SegmentedToggleItem Content="Any" />
+                            <dev:SegmentedToggleItem Content="Year" />
+                            <dev:SegmentedToggleItem Content="Range" />
+                        </dev:SegmentedToggle>
                         <!--  TargetType converts the cases' names to the enum, to compare them with the value  -->
                         <toolkit:SwitchPresenter TargetType="anime:YearFilterMode" Value="{x:Bind ViewModel.YearMode, Mode=OneWay}">
                             <toolkit:Case Value="Year">

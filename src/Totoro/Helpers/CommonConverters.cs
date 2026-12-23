@@ -31,6 +31,10 @@ public static class CommonConverters
 			? new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb))
 			: null;
 
+	/// <summary>How a SegmentedToggle's selection moves: it slides, unless Windows' animation effects are off (the control doesn't check).</summary>
+	public static DevWinUI.SegmentedToggleAnimationKind SelectionAnimation =>
+		new Windows.UI.ViewManagement.UISettings().AnimationsEnabled ? DevWinUI.SegmentedToggleAnimationKind.Slide : DevWinUI.SegmentedToggleAnimationKind.None;
+
 	/// <summary>A search box's query icon: blank while searching (keeping its button's size), so a ring can show in its place.</summary>
 	public static Microsoft.UI.Xaml.Controls.IconElement SearchIcon(bool searching) =>
 		searching ? new Microsoft.UI.Xaml.Controls.FontIcon { Glyph = " " } : new Microsoft.UI.Xaml.Controls.SymbolIcon(Microsoft.UI.Xaml.Controls.Symbol.Find);

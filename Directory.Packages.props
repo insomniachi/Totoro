@@ -10,13 +10,16 @@
     <PackageVersion Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.RangeSelector" Version="8.3.261203" />
-    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" Version="8.3.261203" />
     <PackageVersion Include="CommunityToolkit.WinUI.Media" Version="8.3.261203" />
     <PackageVersion Include="DiscordRichPresence" Version="1.6.1.70" />
-    <PackageVersion Include="DevWinUI" Version="10.9.1" />
+    <PackageVersion Include="DevWinUI" Version="12.0.1" />
+    <!--  Only to keep them out of the app: see the projects' references  -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.0.0" />
     <PackageVersion Include="WinUIEx" Version="2.9.3" />
     <PackageVersion Include="DynamicData" Version="9.5.0" />
     <PackageVersion Include="Flurl.Http" Version="4.0.2" />

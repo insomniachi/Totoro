@@ -6,6 +6,7 @@
     xmlns:Interactivity="using:Microsoft.Xaml.Interactivity"
     xmlns:chat="using:Totoro.Views.Chat"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dev="using:DevWinUI"
     xmlns:helpers="using:Totoro.Helpers"
     xmlns:local="using:Totoro"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -384,21 +385,23 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <!--  Anime or manga, at the title bar's left: switches the menu's pages (see MainWindowViewModel.Mode)  -->
-                    <toolkit:Segmented
+                    <dev:SegmentedToggle
                         x:Name="ModeSwitch"
                         VerticalAlignment="Center"
+                        AnimationKind="{x:Bind helpers:CommonConverters.SelectionAnimation, Mode=OneTime}"
                         AutomationProperties.AutomationId="ModeSwitch"
                         AutomationProperties.Name="Anime or manga"
+                        Kind="Standard"
                         SelectedIndex="{x:Bind ViewModel.ModeIndex, Mode=TwoWay}">
-                        <toolkit:SegmentedItem
+                        <dev:SegmentedToggleItem
                             Content="Anime"
-                            Icon="{ui:FontIcon Glyph=&#xE7F4;}"
+                            Icon="{ui:FontIconSource Glyph=&#xE7F4;, FontSize=16}"
                             ToolTipService.ToolTip="Track and watch anime" />
-                        <toolkit:SegmentedItem
+                        <dev:SegmentedToggleItem
                             Content="Manga"
-                            Icon="{ui:FontIcon Glyph=&#xE736;}"
+                            Icon="{ui:FontIconSource Glyph=&#xE736;, FontSize=16}"
                             ToolTipService.ToolTip="Track and read manga" />
-                    </toolkit:Segmented>
+                    </dev:SegmentedToggle>
                     <!--
                         Finds one kind of thing at a time (the mode's, until another is picked from the icon at the box's
                         left or typed as a prefix, e.g. "c:"); choosing one opens it in the side pane

@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dev="using:DevWinUI"
     xmlns:anime="using:Totoro.Core.Modules.Anime"
     xmlns:helpers="using:Totoro.Helpers"
     xmlns:local="using:Totoro.Views"
@@ -82,21 +83,29 @@
                 <DataTemplate x:DataType="vm:TrackingDialogViewModel">
                     <StackPanel Spacing="8">
                         <TextBlock Text="Score" />
-                        <toolkit:Segmented
+                        <dev:SegmentedToggle
                             HorizontalAlignment="Stretch"
+                            AnimationKind="{x:Bind helpers:CommonConverters.SelectionAnimation, Mode=OneTime}"
                             AutomationProperties.Name="Score"
+                            Kind="Standard"
                             SelectedIndex="{x:Bind SmileyIndex, Mode=TwoWay}">
                             <!--  The item's default style sets its own FontSize, so size the faces on their TextBlocks  -->
-                            <toolkit:SegmentedItem AutomationProperties.Name="Disliked">
+                            <dev:SegmentedToggleItem
+                                Padding="12,5,12,6"
+                                AutomationProperties.Name="Disliked">
                                 <TextBlock FontSize="20" Text="🙁" />
-                            </toolkit:SegmentedItem>
-                            <toolkit:SegmentedItem AutomationProperties.Name="Neutral">
+                            </dev:SegmentedToggleItem>
+                            <dev:SegmentedToggleItem
+                                Padding="12,5,12,6"
+                                AutomationProperties.Name="Neutral">
                                 <TextBlock FontSize="20" Text="😐" />
-                            </toolkit:SegmentedItem>
-                            <toolkit:SegmentedItem AutomationProperties.Name="Liked">
+                            </dev:SegmentedToggleItem>
+                            <dev:SegmentedToggleItem
+                                Padding="12,5,12,6"
+                                AutomationProperties.Name="Liked">
                                 <TextBlock FontSize="20" Text="🙂" />
-                            </toolkit:SegmentedItem>
-                        </toolkit:Segmented>
+                            </dev:SegmentedToggleItem>
+                        </dev:SegmentedToggle>
                     </StackPanel>
                 </DataTemplate>
             </local:ScoreTemplateSelector.Smileys>

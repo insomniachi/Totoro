@@ -60,7 +60,6 @@
     <PackageReference Include="CommunityToolkit.WinUI.Behaviors" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.RangeSelector" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Sizers" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" />
@@ -68,6 +67,10 @@
     <PackageReference Include="Concentus" />
     <PackageReference Include="Concentus.OggFile" />
     <PackageReference Include="DevWinUI" />
+    <!-- DevWinUI's source generator brings the C# compiler (20 MB) into the app, which has no use for it -->
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" ExcludeAssets="all" />
     <PackageReference Include="DiscordRichPresence" />
     <PackageReference Include="HtmlAgilityPack" />
     <PackageReference Include="JikanDotNet" />
