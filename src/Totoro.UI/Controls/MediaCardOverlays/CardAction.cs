@@ -38,6 +38,10 @@ public sealed partial class CardAction : DependencyObject
 	[GeneratedDependencyProperty]
 	public partial bool ShowOnHover { get; set; }
 
+	/// <summary>Left out while the card's anime hasn't aired, for actions that need episodes, e.g. "Play".</summary>
+	[GeneratedDependencyProperty]
+	public partial bool NeedsEpisodes { get; set; }
+
 	[GeneratedDependencyProperty]
 	public partial ICommand? Command { get; set; }
 

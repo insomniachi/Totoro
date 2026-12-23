@@ -33,6 +33,15 @@ public class CardOverlayTests
 	}
 
 	[Fact]
+	public void Actions_NeedingEpisodes_OnlyOnceAired()
+	{
+		Assert.False(ActionsOverlay.IsShown(true, Anime(AiringStatus.NotYetAired)));
+		Assert.True(ActionsOverlay.IsShown(false, Anime(AiringStatus.NotYetAired)));
+		Assert.True(ActionsOverlay.IsShown(true, Anime(AiringStatus.CurrentlyAiring)));
+		Assert.True(ActionsOverlay.IsShown(true, Manga(AiringStatus.NotYetAired)));
+	}
+
+	[Fact]
 	public void FormatSeason_Manga_IsFormatAndYear()
 	{
 		var manga = new MangaModel { Format = MangaFormat.Manhwa, StartDate = new DateTime(2018, 12, 1) };

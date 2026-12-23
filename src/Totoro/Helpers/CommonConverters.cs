@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Totoro.Core.Modules.Anime;
 
 namespace Totoro.Helpers;
 
@@ -13,6 +14,9 @@ public static class CommonConverters
 	public static bool IsAny(string? text) => !string.IsNullOrWhiteSpace(text);
 	public static Visibility VisibleIfNotNull(object? value) => value is null ? Visibility.Collapsed : Visibility.Visible;
 	public static Visibility VisibleIfNotEmpty(System.Collections.IEnumerable? items) => items?.GetEnumerator().MoveNext() == true ? Visibility.Visible : Visibility.Collapsed;
+
+	/// <summary>For buttons that play an anime: hidden while none of it has aired.</summary>
+	public static Visibility VisibleOnceAired(AiringStatus status) => BooleanToVisibility(status != AiringStatus.NotYetAired);
 
 	/// <summary>
 	/// A URL as an image source. Binding a string straight to Image.Source goes through XamlBindingHelper.ConvertValue,

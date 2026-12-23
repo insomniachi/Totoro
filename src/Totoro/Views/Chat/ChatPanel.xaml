@@ -225,7 +225,8 @@
                                                 Command="{x:Bind commands:AnimeCommands.Shared.WatchCommand, Mode=OneTime}"
                                                 CommandParameter="{x:Bind Anime, Mode=OneTime}"
                                                 Style="{ThemeResource SubtleButtonStyle}"
-                                                ToolTipService.ToolTip="Play the next episode">
+                                                ToolTipService.ToolTip="Play the next episode"
+                                                Visibility="{x:Bind helpers:CommonConverters.VisibleOnceAired(Anime.AiringStatus), Mode=OneTime}">
                                                 <FontIcon
                                                     FontSize="14"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"

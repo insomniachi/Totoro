@@ -3,6 +3,8 @@ using CommunityToolkit.WinUI.Animations;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Totoro.Core.Modules;
+using Totoro.Core.Modules.Anime;
 
 namespace Totoro.UI.Controls.MediaCardOverlays;
 
@@ -54,7 +56,7 @@ public partial class ActionsOverlay : MediaCardOverlay<StackPanel>
 		};
 		panel.Resources.MergedDictionaries.Add(new ActionsOverlayResources());
 
-		foreach (var action in (Actions ?? []).Where(x => x.ShowOnHover))
+		foreach (var action in (Actions ?? []).Where(x => x.ShowOnHover && IsShown(x.NeedsEpisodes, AssociatedObject?.Media)))
 		{
 			panel.Children.Add(CreateButton(action));
 		}
@@ -106,7 +108,7 @@ public partial class ActionsOverlay : MediaCardOverlay<StackPanel>
 			menu.Items.Add(item);
 		}
 
-		// Made once per card, which is reused for other anime and whose anime's place on the list changes: labelled on opening.
+		// Made once per card, which is reused for other anime and whose anime's place on the list changes: labelled (and left out) on opening.
 		menu.Opening += (_, _) =>
 		{
 			foreach (var (item, action) in menu.Items.Cast<MenuFlyoutItem>().Zip(Actions ?? []))
@@ -114,11 +116,16 @@ public partial class ActionsOverlay : MediaCardOverlay<StackPanel>
 				var (label, icon) = Describe(action);
 				item.Text = label ?? "";
 				item.Icon = icon?.CreateIconElement();
+				item.Visibility = IsShown(action.NeedsEpisodes, AssociatedObject?.Media) ? Visibility.Visible : Visibility.Collapsed;
 			}
 		};
 
 		return menu;
 	}
+
+	/// <summary>Whether a card showing this item offers an action: not one that needs episodes for an anime that hasn't aired.</summary>
+	public static bool IsShown(bool needsEpisodes, IMediaModel? item) =>
+		!needsEpisodes || item is not AnimeModel { AiringStatus: AiringStatus.NotYetAired };
 
 	/// <summary>The action's label and icon for the card's anime: its off-list ones while the anime isn't on the user's list.</summary>
 	private (string? Label, IconSource? Icon) Describe(CardAction action)

@@ -149,7 +149,7 @@ public partial class AnimeDetailsViewModel : NavigatableViewModel, IRecipient<Pl
 
 	/// <summary>
 	/// The play button's text, e.g. "Play episode 5" or "Resume episode 5"; empty (never null, it's passed to x:Bind
-	/// functions) once every episode is watched.
+	/// functions) once every episode is watched, or when none has aired.
 	/// </summary>
 	[ObservableProperty] public partial string PlayText { get; set; } = "";
 
@@ -279,7 +279,9 @@ public partial class AnimeDetailsViewModel : NavigatableViewModel, IRecipient<Pl
 	private void UpdatePlayText()
 	{
 		var next = WatchService.NextEpisode(Anime);
-		PlayText = Anime.TotalEpisodes is > 0 and var total && next > total ? ""
+		// The full details' status once they've loaded: the anime as given can be out of date.
+		PlayText = _details.AiringStatus == AiringStatus.NotYetAired ? ""
+			: Anime.TotalEpisodes is > 0 and var total && next > total ? ""
 			: _progress.Get(Anime, next) is not null ? $"Resume episode {next}"
 			: $"Play episode {next}";
 	}
@@ -298,6 +300,7 @@ public partial class AnimeDetailsViewModel : NavigatableViewModel, IRecipient<Pl
 		Studios = string.Join(", ", details.Studios);
 		Trailers = [.. details.Trailers.Select(TrailerItem.From).OfType<TrailerItem>()];
 		ShowLinks(details);
+		UpdatePlayText();
 	}
 
 	/// <summary>Fetches a tab's content from the anime's database once the details have loaded; null if there's none.</summary>
