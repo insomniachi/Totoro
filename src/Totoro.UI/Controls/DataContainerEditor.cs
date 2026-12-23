@@ -129,7 +129,7 @@ public sealed partial class DataContainerEditor : UserControl
 		new PropertyEditor(DataContainerEditors.Password, CreatePasswordBox),
 		new PropertyEditor(DataContainerEditors.DatePicker, CreateDatePicker),
 		new PropertyEditor(DataContainerEditors.TimePicker, CreateTimePicker),
-		new PropertyEditor(DataContainerEditors.Duration, CreateDurationBox),
+		new PropertyEditor(DataContainerEditors.Duration, CreateDurationPicker),
 		new PropertyEditor(DataContainerEditors.Color, CreateColorPicker),
 		new PropertyEditor(DataContainerEditors.Tokens, CreateTokens),
 		new PropertyEditor(DataContainerEditors.Shortcut, CreateShortcutEditor),
@@ -303,27 +303,44 @@ public sealed partial class DataContainerEditor : UserControl
 		return picker;
 	}
 
-	/// <summary>A TimeSpan as text: written back only once it reads as one, so a half-typed value doesn't save.</summary>
-	private static TextBox CreateDurationBox(DataContainerProperty property)
+	/// <summary>A TimeSpan: hours, minutes and seconds, with days and milliseconds only when the value has them.</summary>
+	// shortcut: from a value under a day, only one under a day can be picked; show days always for a setting that needs them.
+	private static DevWinUI.TimeSpanPicker CreateDurationPicker(DataContainerProperty property)
 	{
-		var textBox = new TextBox { MinWidth = 200, PlaceholderText = "h:mm:ss" };
-		Sync(textBox, property, () =>
+		var picker = new DevWinUI.TimeSpanPicker { MinWidth = 200 };
+		var showing = false;
+		// The name goes on its button, which is what takes focus; the picker itself names it by the value alone.
+		void SetName()
 		{
-			var value = property.Value as TimeSpan? ?? TimeSpan.Zero;
-			// Rewriting what's typed (e.g. "1:5" as 01:05:00) would move the caret.
-			if (!TimeSpan.TryParse(textBox.Text, CultureInfo.InvariantCulture, out var typed) || typed != value)
+			if (picker.FindDescendant<Button>() is { } button)
 			{
-				textBox.Text = value.ToString("c", CultureInfo.InvariantCulture);
+				AutomationProperties.SetName(button, $"{GetHeader(property)} {picker.DisplayText}");
 			}
-		});
-		textBox.TextChanged += (_, _) =>
+		}
+
+		Sync(picker, property, () =>
 		{
-			if (TimeSpan.TryParse(textBox.Text, CultureInfo.InvariantCulture, out var value))
+			var value = property.Value as TimeSpan?;
+			var hasDays = value >= TimeSpan.FromDays(1);
+			// Not written back: the picker limits what it shows to its range.
+			showing = true;
+			picker.IsDaysVisible = hasDays;
+			picker.IsMillisecondsVisible = value?.Milliseconds > 0;
+			picker.Maximum = TimeSpan.FromDays(hasDays ? 10000 : 1) - TimeSpan.FromTicks(1);
+			picker.Value = value;
+			showing = false;
+			SetName();
+		});
+		picker.ValueChanged += (_, args) =>
+		{
+			if (!showing && args.NewValue is { } value)
 			{
 				property.TrySetValue(value);
 			}
+
+			SetName();
 		};
-		return textBox;
+		return picker;
 	}
 
 	/// <summary>A swatch of the color, opening WinUI's color picker.</summary>

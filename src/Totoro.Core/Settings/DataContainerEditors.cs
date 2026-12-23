@@ -40,7 +40,7 @@ public static class DataContainerEditors
 	/// <summary>A TimeOnly: a time of day.</summary>
 	public const string TimePicker = "TimePicker";
 
-	/// <summary>A TimeSpan: typed as h:mm:ss (or d.hh:mm:ss).</summary>
+	/// <summary>A TimeSpan: a picker of hours, minutes and seconds.</summary>
 	public const string Duration = "Duration";
 
 	/// <summary>A System.Drawing.Color: a swatch opening a color picker; saved as "#AARRGGBB".</summary>
