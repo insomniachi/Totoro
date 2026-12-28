@@ -138,8 +138,9 @@ public sealed partial class MpvPlayerViewModel(int volume, PlayerAspectRatio asp
 		SetOptionString(mpv, "hwdec", "auto-safe");
 		// A flip-model swap chain is shown over the XAML whatever the windows' order; blitted, it's under it.
 		SetOptionString(mpv, "d3d11-flip", "no");
-		// Its (black) window straight away: the player's window is see-through where the video goes.
-		SetOptionString(mpv, "force-window", "yes");
+		// Its (black) window before Initialize returns, as the player's window turns see-through then. With "yes", a video
+		// loaded straight away holds it back until the stream has opened.
+		SetOptionString(mpv, "force-window", "immediate");
 		SetOptionString(mpv, "volume", ((int)Volume).ToString(CultureInfo.InvariantCulture));
 		if (Initialize(mpv) < 0)
 		{
