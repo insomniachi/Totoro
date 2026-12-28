@@ -24,6 +24,23 @@ public class ChapterSegmentsTests
 	}
 
 	[Fact]
+	public void FromChapters_TitledButMostOfTheVideo_IsNotASegment()
+	{
+		Assert.Empty(SegmentSkipper.FromChapters([At("Recap", 0)], s_duration));
+		Assert.Empty(SegmentSkipper.FromChapters([At("Part 1", 0), At("Opening", 22)], s_duration));
+
+		// The recap's title is on the episode after it: it's what comes before.
+		Assert.Equal(
+			[new MediaSegment(MediaSegmentType.Recap, TimeSpan.Zero, TimeSpan.FromSeconds(22))],
+			SegmentSkipper.FromChapters([At("Part 1", 0), At("Recap", 22)], TimeSpan.FromSeconds(1542)));
+
+		// A real one still counts.
+		Assert.Equal(
+			[new MediaSegment(MediaSegmentType.Recap, TimeSpan.Zero, TimeSpan.FromSeconds(120))],
+			SegmentSkipper.FromChapters([At("Recap", 0), At("Part A", 120)], s_duration));
+	}
+
+	[Fact]
 	public void FromChapters_UntitledByLength()
 	{
 		var segments = SegmentSkipper.FromChapters([At("Chapter 1", 0), At("Chapter 2", 100), At("Chapter 3", 190), At("Chapter 4", 1300), At("Chapter 5", 1390)], s_duration);

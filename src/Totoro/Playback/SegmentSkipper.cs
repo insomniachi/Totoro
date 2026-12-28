@@ -176,9 +176,19 @@ internal sealed partial class SegmentSkipper(IMediaPlayer player, SkipMode openi
 				: EndingTitle().IsMatch(chapter.Title) ? MediaSegmentType.Ending
 				: RecapTitle().IsMatch(chapter.Title) ? MediaSegmentType.Recap
 				: null;
-			if (type is { } known)
+			if (type is not { } known)
+			{
+				continue;
+			}
+
+			if (end - chapter.Start <= duration / 2)
 			{
 				segments.Add(new MediaSegment(known, chapter.Start, end));
+			}
+			// Nothing that's most of the video is a segment. Some files swap the titles of the recap and the episode after it, though.
+			else if (known == MediaSegmentType.Recap && segments.Count == 0 && spans.Count > 1 && chapter == spans[1].Chapter)
+			{
+				segments.Add(new MediaSegment(MediaSegmentType.Recap, TimeSpan.Zero, chapter.Start));
 			}
 		}
 
